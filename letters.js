@@ -116,6 +116,7 @@ const LETTERS = [
     day: 8,
     title: "小時候的我們",
     body: `小時候的我們就很絕配了。
+以後生出來的小孩，一定跟你一樣可愛。
 
 只能說，寶從小就很愛搞怪。`,
     photo: "photos/08.jpg",
