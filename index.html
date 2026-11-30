@@ -177,10 +177,12 @@
   .s-title b{display:block;margin-top:16px;font-size:clamp(20px,5.6vw,26px);font-weight:600;letter-spacing:.32em;color:var(--gold)}
   .s-text{font-size:clamp(19px,5.2vw,24px);letter-spacing:.22em;color:#eceaf7}
   .s-text::before,.s-text::after{content:"✦";display:block;color:var(--gold);font-size:12px;margin:14px 0;opacity:.8}
-  .pol{background:#fdfbf6;padding:12px 12px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);width:min(76vw,360px,calc((80vh - 90px) * .8));transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+  .pol{background:#fdfbf6;padding:12px 12px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);width:min(76vw,360px,calc((80vh - 160px) * .8));transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
   .s-photo.l .pol{transform:rotate(-5deg) translateX(-12px)} .s-photo.r .pol{transform:rotate(5deg) translateX(12px)}
   .s-photo.l.in .pol{transform:rotate(-2.2deg)} .s-photo.r.in .pol{transform:rotate(2deg)}
   .pol .win{overflow:hidden;aspect-ratio:4/5;background:#1b1f33}
+  .s-month{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-weight:600;font-size:clamp(26px,7.4vw,36px);letter-spacing:.14em;color:var(--gold);
+    text-shadow:0 0 18px rgba(255,217,138,.45);margin-bottom:20px}
   .pol img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform 7s linear}
   .scene.in .pol img{transform:scale(1.12)}
   .pol figcaption{font-size:clamp(15px,4.2vw,18px);color:#3b3226;padding:14px 6px 18px;letter-spacing:.06em;line-height:1.5}
@@ -420,7 +422,8 @@
   const drawn = new Set();
   const treeBody = document.getElementById("treeBody");
   const presentEl = document.getElementById("present");
-  const hasVideo = typeof VIDEO !== "undefined" && VIDEO && (VIDEO.slides || []).length > 0;
+  const slidesOf = V => (V.slides || []).filter(s => filled(s.photo));
+  const hasVideo = typeof VIDEO !== "undefined" && VIDEO && slidesOf(VIDEO).length > 0;
   function render(animateNew = false) {
     const t = now();
     ornEls.forEach((g, i) => {
@@ -591,8 +594,8 @@
     const V = VIDEO, S = [];
     S.push({ d: 4800, html: `<div class="s-title"><i>Merry Christmas</i><b>${esc(CONFIG.to)}</b></div>` });
     if (filled(V.intro)) S.push({ d: 3200, html: `<p class="s-text">${esc(V.intro)}</p>` });
-    (V.slides || []).forEach((s, i) => S.push({ d: 5400, cls: "s-photo " + (i % 2 ? "r" : "l"),
-      html: `<figure class="pol"><div class="win"><img src="${esc(s.photo)}" alt=""></div>${filled(s.caption) ? `<figcaption>${esc(s.caption)}</figcaption>` : ""}</figure>` }));
+    slidesOf(V).forEach((s, i) => S.push({ d: 5400, cls: "s-photo " + (i % 2 ? "r" : "l"),
+      html: `${filled(s.month) ? `<div class="s-month">${esc(s.month)}</div>` : ""}<figure class="pol"><div class="win"><img src="${esc(s.photo)}" alt=""></div>${filled(s.caption) ? `<figcaption>${esc(s.caption)}</figcaption>` : ""}</figure>` }));
     (V.quotes || []).filter(filled).forEach(q => S.push({ d: Math.min(6000, 3000 + q.length * 70), html: `<p class="s-quote">${esc(q)}</p>` }));
     S.push({ d: 0, end: true, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
       <p>${esc(filled(V.ending) ? V.ending : "Merry Christmas")}</p><small>${yr} · 12 · 25</small></div>` });
@@ -602,7 +605,7 @@
   function playVideo() {
     if (!hasVideo) return;
     clearStage(); mvEnd.classList.remove("show");
-    (VIDEO.slides || []).forEach(s => { const im = new Image(); im.src = s.photo; });
+    slidesOf(VIDEO).forEach(s => { const im = new Image(); im.src = s.photo; });
     mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
     playing = true; startSnow();
     if (VIDEO.music !== "none") {

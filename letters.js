@@ -14,26 +14,20 @@ const CONFIG = {
   finale: "24 顆星都亮了。謝謝你，讓我的每一天都有光。",
 };
 
-/* ---------- 12/25 回憶影片（12/25 00:00 樹下會出現禮物盒） ----------
-   slides：照片照時間順序排，caption 是照片下面的一句話
-   quotes：照片之後，一句一句飄過的話
+/* ---------- 12/25 回憶影片：我們的這一年（12/25 00:00 樹下會出現禮物盒） ----------
+   slides：一個月一張照片，照月份排
+     month：畫面上方的月份，例如 "3 月"
+     photo：照片檔名，例如 "photos/v03.jpg"
+     caption：照片下面的一句話
    ending：影片最後一句話
    music："musicbox"＝音樂盒版 Jingle Bells；"none"＝不要音樂 */
 const VIDEO = {
-  intro: "2026，我們的回憶",
+  intro: "2026，我們的這一年",
   slides: [
-    { photo: "photos/08.jpg", caption: "小時候就很絕配" },
-    { photo: "photos/02.jpg", caption: "我們的第一張合照" },
-    { photo: "photos/03.jpg", caption: "在一起前的那頓打爆豬" },
-    { photo: "photos/06.jpg", caption: "第一次一起出國" },
+    // { month: "1 月", photo: "photos/v01.jpg", caption: "【這個月的一句話】" },
   ],
-  quotes: [
-    "我怎麼這麼幸運，竟然配對到一個這麼可愛、這麼帥、又這麼幽默的人。",
-    "有你在我身邊，我才感到安心。",
-    "希望時間永遠停留在我們相處的每一刻。",
-    "希望我們都變得更好，而且還在彼此旁邊。",
-  ],
-  ending: "明年的聖誕節，\n也要一起過。",
+  quotes: [],
+  ending: "2027，\n繼續一起。",
   music: "musicbox",
 };
 
