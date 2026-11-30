@@ -154,6 +154,54 @@
   .sleigh.fly{animation:fly 9s linear forwards}
   @keyframes fly{0%{transform:translate(0,30px);opacity:0}6%{opacity:.95}50%{transform:translate(-65vw,-10px)}94%{opacity:.95}100%{transform:translate(calc(-100vw - 280px),20px);opacity:0}}
 
+  /* ---------- 12/25 present + memory video ---------- */
+  .present{cursor:pointer;outline:none}
+  .present .pglow{animation:pulse 2s ease-in-out infinite}
+  .present .ptag{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.05px;fill:var(--gold);text-anchor:middle}
+  .present:focus-visible .pring{opacity:1}
+  .present .pring{opacity:0;fill:none;stroke:var(--gold);stroke-width:.15}
+  .present .pbox{transform-box:fill-box;transform-origin:50% 100%;animation:hop 2.4s ease-in-out infinite}
+  @keyframes hop{0%,70%,100%{transform:none}78%{transform:translateY(-.5px) rotate(-4deg)}86%{transform:translateY(-.3px) rotate(3deg)}93%{transform:none}}
+
+  .mv{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 38%,#1d2856 0%,#0a0f2a 55%,#04060f 100%);opacity:0;transition:opacity 1.2s}
+  .mv.show{opacity:1}
+  #mvSnow{position:absolute;inset:0;width:100%;height:100%}
+  .mv-stage{position:relative;width:min(92vw,520px);height:min(80vh,760px)}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    opacity:0;transform:translateY(16px) scale(.98);transition:opacity 1.1s ease,transform 1.6s cubic-bezier(.2,.8,.2,1)}
+  .scene.in{opacity:1;transform:none}
+  .scene.out{opacity:0;transform:translateY(-12px) scale(1.02);transition:opacity .9s ease,transform .9s ease}
+  .s-title i{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:clamp(46px,13vw,76px);color:#fff3d2;
+    text-shadow:0 0 28px rgba(255,217,138,.55);line-height:1.1}
+  .s-title b{display:block;margin-top:16px;font-size:clamp(20px,5.6vw,26px);font-weight:600;letter-spacing:.32em;color:var(--gold)}
+  .s-text{font-size:clamp(19px,5.2vw,24px);letter-spacing:.22em;color:#eceaf7}
+  .s-text::before,.s-text::after{content:"✦";display:block;color:var(--gold);font-size:12px;margin:14px 0;opacity:.8}
+  .pol{background:#fdfbf6;padding:12px 12px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);width:min(76vw,360px);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+  .s-photo.l .pol{transform:rotate(-5deg) translateX(-12px)} .s-photo.r .pol{transform:rotate(5deg) translateX(12px)}
+  .s-photo.l.in .pol{transform:rotate(-2.2deg)} .s-photo.r.in .pol{transform:rotate(2deg)}
+  .pol .win{overflow:hidden;aspect-ratio:4/5;background:#1b1f33}
+  .pol img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform 7s linear}
+  .scene.in .pol img{transform:scale(1.12)}
+  .pol figcaption{font-size:clamp(15px,4.2vw,18px);color:#3b3226;padding:14px 6px 18px;letter-spacing:.06em;line-height:1.5}
+  .s-quote{max-width:420px;padding:0 10px;font-size:clamp(19px,5.2vw,24px);line-height:1.95;color:#fff;letter-spacing:.04em}
+  .s-quote::before{content:"“";display:block;font-family:"Cormorant Garamond",serif;font-size:64px;line-height:.6;color:var(--gold);margin-bottom:12px}
+  .s-end svg{width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(255,217,138,.8));margin-bottom:22px;animation:pulse 2.4s ease-in-out infinite}
+  .s-end p{white-space:pre-line;font-size:clamp(22px,6.4vw,30px);font-weight:600;line-height:1.75;color:#fff;letter-spacing:.06em}
+  .s-end small{display:block;margin-top:18px;font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:.32em;color:var(--gold)}
+  .mv-bar{position:absolute;left:20px;right:20px;bottom:max(18px,env(safe-area-inset-bottom));height:3px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+  .mv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--xred),var(--gold))}
+  .mv-btn{position:absolute;top:max(14px,env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+    background:rgba(10,14,36,.5);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .mv-btn:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .mv-close{right:16px} .mv-mute{left:16px}
+  .mv-mute.off{opacity:.5;text-decoration:line-through}
+  .mv-end{position:absolute;left:0;right:0;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 26px);display:flex;gap:12px;justify-content:center;padding:0 16px;
+    opacity:0;transition:opacity 1s}
+  .mv-end.show{opacity:1}
+  .mv-end .btn{min-width:130px}
+  .btn.ghost{border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.06)}
+
   @media (max-width:600px){.moon{top:max(14px,env(safe-area-inset-top));right:18px;width:34px;height:34px;box-shadow:-7px 4px 0 0 #fff4d6}}
   @media (prefers-reduced-motion:reduce){.box,.orn .spark,.orn .glow{animation:none!important}}
 </style>
@@ -222,6 +270,18 @@
       </g>
       <g id="lines"></g>
       <g id="orns"></g>
+      <g id="present" class="present" tabindex="0" role="button" aria-label="12 月 25 日的禮物" style="display:none">
+        <circle class="pglow" cx="5.3" cy="13.4" r="4.4" fill="url(#g)"/>
+        <g class="pbox">
+          <rect x="3.3" y="12.7" width="4" height="2.6" rx=".2" fill="#b8322d"/>
+          <rect x="3.1" y="12" width="4.4" height=".9" rx=".15" fill="#d0433c"/>
+          <rect x="5.05" y="12" width=".5" height="3.3" fill="#f3d488"/>
+          <path d="M5.3 12 q-1.4 -1.3 -1.6 -.2 q.3 .6 1.6 .2z M5.3 12 q1.4 -1.3 1.6 -.2 q-.3 .6 -1.6 .2z" fill="#f3d488"/>
+        </g>
+        <text class="ptag" x="5.3" y="16.6">12 / 25</text>
+        <circle class="pring" cx="5.3" cy="13.6" r="3"/>
+        <rect x="2.3" y="10" width="6" height="7.3" fill="transparent"/>
+      </g>
     </svg>
   </div>
   <footer id="status" aria-live="polite"></footer>
@@ -275,6 +335,18 @@
       <button class="btn keep" id="lk">把信收好 ✦</button>
     </div>
   </article>
+</div>
+
+<div class="mv" id="mv" hidden role="dialog" aria-modal="true" aria-label="聖誕回憶影片">
+  <canvas id="mvSnow" aria-hidden="true"></canvas>
+  <div class="mv-stage" id="mvStage" aria-live="polite"></div>
+  <button class="mv-btn mv-mute" id="mvMute" aria-label="音樂開關">♪</button>
+  <button class="mv-btn mv-close" id="mvClose" aria-label="關閉影片">✕</button>
+  <div class="mv-end" id="mvEnd">
+    <button class="btn ghost" id="mvAgain">再看一次</button>
+    <button class="btn keep" id="mvBack">回到聖誕樹 ✦</button>
+  </div>
+  <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
 <script src="letters.js"></script>
@@ -347,6 +419,8 @@
   /* ---------- render ---------- */
   const drawn = new Set();
   const treeBody = document.getElementById("treeBody");
+  const presentEl = document.getElementById("present");
+  const hasVideo = typeof VIDEO !== "undefined" && VIDEO && (VIDEO.slides || []).length > 0;
   function render(animateNew = false) {
     const t = now();
     ornEls.forEach((g, i) => {
@@ -365,6 +439,7 @@
       }
     }
     treeBody.style.opacity = (0.35 + 0.65 * opened.size / N).toFixed(2);
+    presentEl.style.display = hasVideo && t >= unlockAt(25) ? "" : "none";
     document.getElementById("tree").classList.toggle("done", opened.size >= N);
     status();
   }
@@ -385,7 +460,8 @@
       const pad = n => String(n).padStart(2, "0");
       html += `<div class="next">下一顆星在 ${d ? d + " 天 " : ""}${pad(h)}:${pad(m)}:${pad(s)} 後亮起</div>`;
     }
-    statusEl.innerHTML = html;
+    if (hasVideo && t >= unlockAt(25)) html += `<div class="next">🎁 樹下多了一份禮物，點點看</div>`;
+    if (statusEl.innerHTML !== html) statusEl.innerHTML = html;
   }
 
   /* ---------- interactions ---------- */
@@ -444,6 +520,144 @@
   document.getElementById("title").textContent = `給 ${CONFIG.to} 的 24 顆星星`;
   render(false);
   setInterval(() => render(false), 1000);
+
+  /* ---------- music box (Jingle Bells, public-domain melody, synthesized) ---------- */
+  function MusicBox() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master);
+    const verb = ctx.createConvolver(), wet = ctx.createGain(); wet.gain.value = .35;
+    const len = ctx.sampleRate * 2.4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    verb.buffer = ir; bus.connect(verb); verb.connect(wet); wet.connect(master);
+    const F = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+    const A = [["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4]];
+    const MEL = [...A, ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
+                 ...A, ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
+    const BASS = ["C4","C4","C4","C4","F4","C4","D4","G4","C4","C4","C4","C4","F4","C4","G4","C4"];
+    const BEAT = .42;
+    const notes = []; let b = 0;
+    for (const [n, d] of MEL) { notes.push({ t: b, f: F[n], v: .22 }); b += d; }
+    BASS.forEach((n, i) => { notes.push({ t: i * 4, f: F[n] / 2, v: .1 }); notes.push({ t: i * 4 + 2, f: F[n] / 2 * 1.5, v: .07 }); });
+    notes.sort((x, y) => x.t - y.t);
+    const LOOP = b * BEAT;
+    function pluck(t, f, v) {
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * 4.03;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0006, t + 1.7);
+      g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(v * .22, t + .003); g2.gain.exponentialRampToValueAtTime(.0004, t + .3);
+      o.connect(g); o2.connect(g2); g.connect(bus); g2.connect(bus);
+      o.start(t); o2.start(t); o.stop(t + 1.8); o2.stop(t + .35);
+    }
+    let timer = null, t0 = 0, idx = 0, loopN = 0, muted = false;
+    function tick() {
+      const ahead = ctx.currentTime + .35;
+      while (true) {
+        const n = notes[idx], at = t0 + loopN * LOOP + n.t * BEAT;
+        if (at > ahead) break;
+        if (at >= ctx.currentTime - .02) pluck(at, n.f, n.v);
+        idx++; if (idx >= notes.length) { idx = 0; loopN++; }
+      }
+    }
+    return {
+      start() {
+        ctx.resume(); idx = 0; loopN = 0; t0 = ctx.currentTime + .15;
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(muted ? 0 : .8, ctx.currentTime + 1.2);
+        clearInterval(timer); timer = setInterval(tick, 90); tick();
+      },
+      stop(fade = 1.5) {
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(0, now + fade);
+        setTimeout(() => clearInterval(timer), fade * 1000 + 100);
+      },
+      toggle() {
+        muted = !muted; const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(muted ? 0 : .8, now + .3);
+        return !muted;
+      },
+    };
+  }
+
+  /* ---------- 12/25 memory video ---------- */
+  const mv = document.getElementById("mv"), stage = document.getElementById("mvStage"), prog = document.getElementById("mvProg");
+  const mvEnd = document.getElementById("mvEnd"), muteBtn = document.getElementById("mvMute");
+  let music = null, timers = [], playing = false, vStart = 0, vTotal = 1, snowRAF = 0;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const yr = CONFIG.year;
+  function buildScenes() {
+    const V = VIDEO, S = [];
+    S.push({ d: 4800, html: `<div class="s-title"><i>Merry Christmas</i><b>${esc(CONFIG.to)}</b></div>` });
+    if (filled(V.intro)) S.push({ d: 3200, html: `<p class="s-text">${esc(V.intro)}</p>` });
+    (V.slides || []).forEach((s, i) => S.push({ d: 5400, cls: "s-photo " + (i % 2 ? "r" : "l"),
+      html: `<figure class="pol"><div class="win"><img src="${esc(s.photo)}" alt=""></div>${filled(s.caption) ? `<figcaption>${esc(s.caption)}</figcaption>` : ""}</figure>` }));
+    (V.quotes || []).filter(filled).forEach(q => S.push({ d: Math.min(6000, 3000 + q.length * 70), html: `<p class="s-quote">${esc(q)}</p>` }));
+    S.push({ d: 0, end: true, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
+      <p>${esc(filled(V.ending) ? V.ending : "Merry Christmas")}</p><small>${yr} · 12 · 25</small></div>` });
+    return S;
+  }
+  function clearStage() { timers.forEach(clearTimeout); timers = []; stage.innerHTML = ""; }
+  function playVideo() {
+    if (!hasVideo) return;
+    clearStage(); mvEnd.classList.remove("show");
+    (VIDEO.slides || []).forEach(s => { const im = new Image(); im.src = s.photo; });
+    mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
+    playing = true; startSnow();
+    if (VIDEO.music !== "none") {
+      try { music = music || MusicBox(); music && music.start(); } catch { music = null; }
+    }
+    muteBtn.hidden = !music;
+    const scenes = buildScenes();
+    vTotal = scenes.reduce((a, s) => a + s.d, 0) + 4000; vStart = performance.now();
+    let at = 900, prev = null;
+    scenes.forEach(sc => {
+      later(() => {
+        if (prev) { const p = prev; p.classList.add("out"); later(() => p.remove(), 1000); }
+        const el = document.createElement("div");
+        el.className = "scene " + (sc.cls || ""); el.innerHTML = sc.html; stage.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
+        prev = el;
+        if (sc.end) { burst = 8; later(() => mvEnd.classList.add("show"), 2600); later(() => music && music.stop(4), 9000); }
+      }, at);
+      at += sc.d;
+    });
+    vTotal = at + 2600;
+    (function bar() { if (!playing) return; prog.style.width = Math.min(100, (performance.now() - vStart) / vTotal * 100) + "%"; requestAnimationFrame(bar); })();
+    setTimeout(() => document.getElementById("mvClose").focus({ preventScroll: true }), 100);
+  }
+  function closeVideo() {
+    playing = false; clearStage(); music && music.stop(.8);
+    mv.classList.remove("show"); cancelAnimationFrame(snowRAF);
+    setTimeout(() => { if (!playing) mv.hidden = true; }, 1200);
+    presentEl.focus({ preventScroll: true });
+  }
+  presentEl.addEventListener("click", playVideo);
+  presentEl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playVideo(); } });
+  document.getElementById("mvClose").addEventListener("click", closeVideo);
+  document.getElementById("mvBack").addEventListener("click", closeVideo);
+  document.getElementById("mvAgain").addEventListener("click", () => { music && music.stop(.3); setTimeout(playVideo, 350); });
+  muteBtn.addEventListener("click", () => { if (music) muteBtn.classList.toggle("off", !music.toggle()); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && playing) closeVideo(); });
+  if (params.has("video") && pv) later(() => { document.getElementById("gift")?.remove(); playVideo(); }, 300);
+
+  function startSnow() {
+    const c = document.getElementById("mvSnow"), x = c.getContext("2d");
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+    c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fl = [...Array(Math.round(w * h / 5000))].map(() => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + .5, vy: .4 + Math.random() * .9, ph: Math.random() * 6.28 }));
+    cancelAnimationFrame(snowRAF);
+    (function f(ts) {
+      x.clearRect(0, 0, w, h); x.fillStyle = "#fff";
+      for (const p of fl) {
+        if (!reduce) { p.y += p.vy; p.x += Math.sin(ts / 1500 + p.ph) * .4; }
+        if (p.y > h + 4) { p.y = -6; p.x = Math.random() * w; }
+        x.globalAlpha = .75; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
+      }
+      snowRAF = requestAnimationFrame(f);
+    })(0);
+  }
 
   /* ---------- sky: stars, snow, shooting stars ---------- */
   const cv = document.getElementById("sky"), ctx = cv.getContext("2d");
