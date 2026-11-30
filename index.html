@@ -381,7 +381,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796048001"></script>
+<script src="letters.js?v=1796048048"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -620,7 +620,12 @@
   let music = null, timers = [], playing = false, vStart = 0, vTotal = 1, snowRAF = 0;
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const blobs = {};   // 影片片段先整支下載好，播放時才不會空白
-  const warm = src => blobs[src] || (blobs[src] = fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)).catch(() => src));
+  let warmChain = Promise.resolve();   // 一支一支依序下載，不要搶走照片的頻寬
+  const isClip = src => /\.(mp4|mov|m4v)$/i.test(src);
+  const posterOf = src => src.replace(/\.mp4$/i, "p.jpg");
+  const warm = src => blobs[src] || (blobs[src] = warmChain = warmChain.then(() => fetch(src)).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)).catch(() => src));
+  const warmAll = () => { if (!hasVideo) return; const clips = chaptersOf(VIDEO).flatMap(c => c.media).filter(isClip);
+    clips.forEach(src => { const im = new Image(); im.src = posterOf(src); }); clips.forEach(warm); };
   const yr = CONFIG.year;
   function buildScenes() {
     const V = VIDEO, S = [];
@@ -677,7 +682,7 @@
     if (!hasVideo) return;
     clearStage(); mvEnd.classList.remove("show");
     chaptersOf(VIDEO).slice(0, 3).forEach(c => c.media.forEach(src => { if (!/\.(mp4|mov|m4v)$/i.test(src)) { const im = new Image(); im.src = src; } }));
-    chaptersOf(VIDEO).forEach(c => c.media.forEach(src => { if (/\.(mp4|mov|m4v)$/i.test(src)) warm(src); }));
+    warmAll();
     mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
     playing = true; startSnow();
     if (filled(VIDEO.youtube)) { ytBegin(); return; }
@@ -786,6 +791,7 @@
     ytFadeT = setInterval(() => { v -= 5; try { yt.setVolume(Math.max(v, 0)); if (v <= 0) { clearInterval(ytFadeT); yt.pauseVideo(); } } catch { clearInterval(ytFadeT); } }, 250);
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && playing) closeVideo(); });
+  if (hasVideo && now() >= unlockAt(25)) setTimeout(warmAll, 2500);   // 12/25 打開網站就先在背景下載片段
   if (params.has("video") && pv) later(() => { document.getElementById("gift")?.remove(); playVideo(); }, 300);
 
   function startSnow() {
