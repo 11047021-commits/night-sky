@@ -189,7 +189,11 @@
   .s-quote{max-width:420px;padding:0 10px;font-size:clamp(19px,5.2vw,24px);line-height:1.95;color:#fff;letter-spacing:.04em}
   .s-quote::before{content:"“";display:block;font-family:"Cormorant Garamond",serif;font-size:64px;line-height:.6;color:var(--gold);margin-bottom:12px}
   .s-end svg{width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(255,217,138,.8));margin-bottom:22px;animation:pulse 2.4s ease-in-out infinite}
-  .s-end p{white-space:pre-line;font-size:clamp(22px,6.4vw,30px);font-weight:600;line-height:1.75;color:#fff;letter-spacing:.06em}
+  .s-end p{max-width:440px;padding:0 8px;font-size:clamp(16px,4.4vw,20px);line-height:1.9;color:#fff;letter-spacing:.05em}
+  .s-end p span{display:block;opacity:0;transform:translateY(8px);animation:lineIn 1.4s ease forwards}
+  .s-end p span.last{margin-top:16px;font-size:clamp(24px,6.8vw,32px);font-weight:600;color:var(--gold);text-shadow:0 0 22px rgba(255,217,138,.55)}
+  .s-end small{opacity:0;animation:lineIn 1.4s ease forwards}
+  @keyframes lineIn{to{opacity:1;transform:none}}
   .s-end small{display:block;margin-top:18px;font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:.32em;color:var(--gold)}
   #ytWrap{position:absolute;left:50%;top:50%;width:min(80vw,360px);aspect-ratio:16/9;transform:translate(-50%,-50%);z-index:6;
     border-radius:10px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#000;transition:opacity .6s}
@@ -650,8 +654,11 @@
     chs.forEach((s, i) => { const nx = chs[i + 1]; if (nx) s.preload = () => nx.srcs.forEach(src => {
       if (/\.(mp4|mov|m4v)$/i.test(src)) { const v = document.createElement("video"); v.preload = "auto"; v.muted = true; v.src = src; }
       else { const im = new Image(); im.src = src; } }); });
-    S.push({ d: 0, end: true, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
-      <p>${esc(filled(V.ending) ? V.ending : "Merry Christmas")}</p><small>${yr} · 12 · 25</small></div>` });
+    const endLines = (filled(V.ending) ? V.ending : "Merry Christmas").split("\n").filter(l => l.trim());
+    const LINE = 2300;
+    S.push({ d: 0, end: true, endMs: endLines.length * LINE, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
+      <p>${endLines.map((l, i) => `<span class="${i === endLines.length - 1 ? "last" : ""}" style="animation-delay:${(i * LINE / 1000 + .6).toFixed(1)}s">${esc(l)}</span>`).join("")}</p>
+      <small style="animation-delay:${(endLines.length * LINE / 1000 + .8).toFixed(1)}s">${yr} · 12 · 25</small></div>` });
     return S;
   }
   function clearStage() { timers.forEach(clearTimeout); timers = []; stage.innerHTML = ""; }
@@ -682,11 +689,11 @@
         prev = el;
         if (sc.run) sc.run(el);
         if (sc.preload) sc.preload();
-        if (sc.end) { burst = 8; later(() => mvEnd.classList.add("show"), 2600); later(() => { music && music.stop(4); ytFade(); }, 9000); }
+        if (sc.end) { burst = 8; later(() => { burst = 10; mvEnd.classList.add("show"); }, sc.endMs + 2400); later(() => { music && music.stop(4); ytFade(); }, sc.endMs + 9000); }
       }, at);
       at += sc.d;
     });
-    vTotal = at + 2600;
+    vTotal = at + (scenes[scenes.length - 1].endMs || 0) + 2400;
     (function bar() { if (!playing) return; prog.style.width = Math.min(100, (performance.now() - vStart) / vTotal * 100) + "%"; requestAnimationFrame(bar); })();
     setTimeout(() => document.getElementById("mvClose").focus({ preventScroll: true }), 100);
   }

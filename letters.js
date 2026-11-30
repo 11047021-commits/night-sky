@@ -100,7 +100,7 @@ const VIDEO = {
       media: ["photos/v/58.jpg", "photos/v/59.jpg", "photos/v/60.jpg", "photos/v/61.jpg"],
     },
   ],
-  ending: "2027，\n繼續一起。",
+  ending: "未來，我們還要在一起很久很久。\n很慶幸這幾個月，我們就這樣撐過了遠距離。\n我身邊有太多太多朋友，因為遠距離而分手，\n希望接下來這兩年，我們也能好好撐過去。\n謝謝你願意為了我，從台北這樣跑下來。\n我愛你，寶。",
   music: "musicbox",
   // 背景音樂：官方 YouTube 影片（菲道爾 Firdhaus〈能遇見，就很不錯了〉）。留空 "" 就改用上面的音樂盒
   youtube: "SuwW4-I_JVI",
