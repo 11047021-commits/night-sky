@@ -22,7 +22,7 @@ const CONFIG = {
    ending：影片最後一句話
    music："musicbox"＝音樂盒版 Jingle Bells；"none"＝不要音樂 */
 const VIDEO = {
-  intro: "我們的這一年",
+  intro: "我們這一年，又這樣順順利利、好好地過去了，\n留下了好多好多的回憶。",
   chapters: [
     { // 第 1 章 · 2025-12-25
       month: "去年 12 月",
