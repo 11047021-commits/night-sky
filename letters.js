@@ -15,18 +15,91 @@ const CONFIG = {
 };
 
 /* ---------- 12/25 回憶影片：我們的這一年（12/25 00:00 樹下會出現禮物盒） ----------
-   slides：一個月一張照片，照月份排
-     month：畫面上方的月份，例如 "3 月"
-     photo：照片檔名，例如 "photos/v03.jpg"
-     caption：照片下面的一句話
+   chapters：一章一段回憶，照時間排
+     month：章節開頭的月份（留空 "" 就不顯示）
+     text：這一章的文字（\n 是換行）
+     media：這一章的照片和影片，會一張一張疊上去
    ending：影片最後一句話
    music："musicbox"＝音樂盒版 Jingle Bells；"none"＝不要音樂 */
 const VIDEO = {
-  intro: "2026，我們的這一年",
-  slides: [
-    // { month: "1 月", photo: "photos/v01.jpg", caption: "【這個月的一句話】" },
+  intro: "我們的這一年",
+  chapters: [
+    { // 第 1 章 · 2025-12-25
+      month: "去年 12 月",
+      text: "去年聖誕節，我們在二樓慶祝。\n本來超期待吃烤雞，結果點太多吃不完，\n最後還把焗烤飯打包回家。",
+      media: ["photos/v/01.jpg", "photos/v/02.jpg"],
+    },
+    { // 第 2 章 · 2026-01-07
+      month: "1 月",
+      text: "那時我還在準備研究所，\n每個週末，我們都到星巴克報到。\n看你那麼認真工作，我也更想努力讀書。",
+      media: ["photos/v/03.jpg"],
+    },
+    { // 第 3 章 · 2026-02-11
+      month: "2 月",
+      text: "第一次一起出國，我們去了日本。\n還在日本幫你過了生日，\n餐點不怎麼樣，但那天的景色和慶祝，我都還記得。",
+      media: ["photos/v/05.jpg", "photos/v/06.jpg", "photos/v/07.jpg", "photos/v/08.jpg", "photos/v/09.jpg", "photos/v/10.jpg", "photos/v/11.jpg", "photos/v/12.jpg"],
+    },
+    { // 第 4 章 · 2026-02-12
+      month: "",
+      text: "鎌倉的海、電車和夕陽，真的好美好美。\n最後還在塔上面，做了一件好大膽的事。",
+      media: ["photos/v/13.jpg", "photos/v/14.jpg", "photos/v/15.jpg", "photos/v/16.jpg", "photos/v/17.jpg", "photos/v/18.jpg"],
+    },
+    { // 第 5 章 · 2026-02-20
+      month: "3 月",
+      text: "說了一年多的採草莓，\n終於在過年的時候，一起去了！🍓",
+      media: ["photos/v/19.jpg"],
+    },
+    { // 第 6 章 · 2026-04-03
+      month: "4 月",
+      text: "我們一起去了宜蘭，\n回味了空ㄟ好吃的千層麵，還逛了好多間博物館。\n雖然天氣不作美，我們還是玩得很開心。",
+      media: ["photos/v/20.jpg", "photos/v/21.mp4", "photos/v/22.jpg", "photos/v/23.jpg", "photos/v/24.jpg", "photos/v/25.jpg", "photos/v/26.jpg"],
+    },
+    { // 第 7 章 · 2026-05-10
+      month: "5 月",
+      text: "五月是我的生日，謝謝你這麼用心準備。\n最巧的是，蛋糕竟然跟我那天的打扮一模一樣！",
+      media: ["photos/v/27.jpg", "photos/v/28.jpg", "photos/v/29.jpg"],
+    },
+    { // 第 8 章 · 2026-05-23
+      month: "6 月",
+      text: "終於等到你的畢業典禮了。\n一轉眼，你也是大學畢業生了，\n還好那天，我們有留下你穿學士服的合照。",
+      media: ["photos/v/30.jpg", "photos/v/31.jpg"],
+    },
+    { // 第 9 章 · 2026-08-10
+      month: "7 月",
+      text: "第二次一起出國，我們去了沖繩，\n終於是只有我們兩個人的旅行。\n雖然有幾天天氣不作美，沖繩還是好放鬆、好好玩。",
+      media: ["photos/v/32.jpg", "photos/v/33.jpg", "photos/v/34.jpg", "photos/v/35.jpg", "photos/v/36.jpg"],
+    },
+    { // 第 10 章 · 2026-08-15
+      month: "8 月",
+      text: "謝謝你陪我去看 UNUS 的演唱會，\n那是我第一次看喜歡的偶像的演唱會，現場的氣氛好難忘。\n期待明年一月再去看一次演唱會！",
+      media: ["photos/v/37.mp4", "photos/v/38.mp4", "photos/v/39.mp4"],
+    },
+    { // 第 11 章 · 2026-08-19
+      month: "8 月",
+      text: "七夕情人節，我們一起去吃金色三麥。\n謝謝你那天下著雨，還從永和騎車來板橋。",
+      media: ["photos/v/40.jpg", "photos/v/41.jpg", "photos/v/42.jpg", "photos/v/43.jpg"],
+    },
+    { // 第 12 章 · 2026-09-06
+      month: "9 月",
+      text: "剛搬到台南的時候，謝謝你馬上就下來找我，\n讓我一個人在台南，一點也不孤單。",
+      media: ["photos/v/44.jpg", "photos/v/45.jpg", "photos/v/46.jpg"],
+    },
+    { // 第 13 章 · 2026-09-25
+      month: "",
+      text: "中秋節，我們一起去烤肉。\n那天的食材每一樣都好高級，吃得好開心！",
+      media: ["photos/v/47.jpg", "photos/v/48.jpg"],
+    },
+    { // 第 14 章 · 2026-10-17
+      month: "10 月",
+      text: "十月，我們兩週年了。謝謝你用心準備的禮物，我好喜歡。\n本來要吃義大利麵，前一天臨時換了一家，結果不太好吃，\n我下次還是不要這樣變來變去好了 😂",
+      media: ["photos/v/51.jpg", "photos/v/52.jpg", "photos/v/53.jpg", "photos/v/54.jpg", "photos/v/55.jpg", "photos/v/56.jpg", "photos/v/57.jpg"],
+    },
+    { // 第 15 章 · 2026-11-15
+      month: "11 月",
+      text: "為了看蔡承祐的表演，我們跑到了高雄。\n第一天下雨，沒能去看聖誕樹，\n還好第二天天氣很給力，我們去了駁二。",
+      media: ["photos/v/58.jpg", "photos/v/59.jpg", "photos/v/60.jpg", "photos/v/61.jpg"],
+    },
   ],
-  quotes: [],
   ending: "2027，\n繼續一起。",
   music: "musicbox",
 };

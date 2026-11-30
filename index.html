@@ -191,6 +191,19 @@
   .s-end svg{width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(255,217,138,.8));margin-bottom:22px;animation:pulse 2.4s ease-in-out infinite}
   .s-end p{white-space:pre-line;font-size:clamp(22px,6.4vw,30px);font-weight:600;line-height:1.75;color:#fff;letter-spacing:.06em}
   .s-end small{display:block;margin-top:18px;font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:.32em;color:var(--gold)}
+  .s-chapter{justify-content:flex-start;padding-top:min(4vh,30px)}
+  .c-month{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-weight:600;font-size:clamp(28px,8vw,40px);letter-spacing:.14em;color:var(--gold);
+    text-shadow:0 0 18px rgba(255,217,138,.45);line-height:1.2;height:1.3em}
+  .c-stack{position:relative;width:min(66vw,330px,calc((80vh - 250px) * .78));aspect-ratio:4/5.3;margin:18px auto 22px}
+  .card{position:absolute;inset:0;background:#fdfbf6;padding:9px 9px 26px;box-shadow:0 18px 44px rgba(0,0,0,.5);
+    opacity:0;transform:translate(calc(var(--x) + 40px),60px) rotate(calc(var(--r) + 10deg)) scale(1.06);
+    transition:opacity .7s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+  .card.in{opacity:1;transform:translate(var(--x),0) rotate(var(--r))}
+  .card .win{width:100%;height:100%;overflow:hidden;background:#1b1f33}
+  .card img,.card video{width:100%;height:100%;object-fit:cover;display:block}
+  .c-text{white-space:pre-line;max-width:430px;padding:0 6px;font-size:clamp(15px,4.1vw,18px);line-height:1.8;color:#fff;letter-spacing:.03em;
+    text-shadow:0 1px 10px rgba(4,6,20,.9);opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s}
+  .c-text.show{opacity:1;transform:none}
   .mv-bar{position:absolute;left:20px;right:20px;bottom:max(18px,env(safe-area-inset-bottom));height:3px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
   .mv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--xred),var(--gold))}
   .mv-btn{position:absolute;top:max(14px,env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
@@ -422,8 +435,8 @@
   const drawn = new Set();
   const treeBody = document.getElementById("treeBody");
   const presentEl = document.getElementById("present");
-  const slidesOf = V => (V.slides || []).filter(s => filled(s.photo));
-  const hasVideo = typeof VIDEO !== "undefined" && VIDEO && slidesOf(VIDEO).length > 0;
+  const chaptersOf = V => (V.chapters || []).filter(c => c && (c.media || []).length > 0);
+  const hasVideo = typeof VIDEO !== "undefined" && VIDEO && chaptersOf(VIDEO).length > 0;
   function render(animateNew = false) {
     const t = now();
     ornEls.forEach((g, i) => {
@@ -594,9 +607,37 @@
     const V = VIDEO, S = [];
     S.push({ d: 4800, html: `<div class="s-title"><i>Merry Christmas</i><b>${esc(CONFIG.to)}</b></div>` });
     if (filled(V.intro)) S.push({ d: 3200, html: `<p class="s-text">${esc(V.intro)}</p>` });
-    slidesOf(V).forEach((s, i) => S.push({ d: 5400, cls: "s-photo " + (i % 2 ? "r" : "l"),
-      html: `${filled(s.month) ? `<div class="s-month">${esc(s.month)}</div>` : ""}<figure class="pol"><div class="win"><img src="${esc(s.photo)}" alt=""></div>${filled(s.caption) ? `<figcaption>${esc(s.caption)}</figcaption>` : ""}</figure>` }));
-    (V.quotes || []).filter(filled).forEach(q => S.push({ d: Math.min(6000, 3000 + q.length * 70), html: `<p class="s-quote">${esc(q)}</p>` }));
+    chaptersOf(V).forEach(c => {
+      const items = c.media.map(src => ({ src, vid: /\.(mp4|mov|m4v)$/i.test(src) }));
+      const PHOTO = 1500, VID = 5200, LEAD = 700;
+      const mediaTime = items.reduce((a, it) => a + (it.vid ? VID : PHOTO), 0);
+      const readTime = 2600 + (c.text || "").length * 75;
+      const d = LEAD + Math.max(mediaTime, readTime) + 1600;
+      S.push({ d, cls: "s-chapter", srcs: c.media,
+        html: `<div class="c-month">${filled(c.month) ? esc(c.month) : "✦"}</div><div class="c-stack"></div><p class="c-text">${esc(c.text || "")}</p>`,
+        run(el) {
+          const stack = el.querySelector(".c-stack"); let t = LEAD;
+          later(() => el.querySelector(".c-text").classList.add("show"), LEAD + 500);
+          items.forEach((it, k) => {
+            later(() => {
+              const card = document.createElement("figure");
+              const rot = ((k * 37) % 13 - 6) * 0.9, dx = ((k * 53) % 9 - 4) * 3;
+              card.className = "card"; card.style.setProperty("--r", rot + "deg"); card.style.setProperty("--x", dx + "px");
+              card.innerHTML = `<div class="win">${it.vid ? `<video src="${esc(it.src)}" muted playsinline autoplay loop preload="auto"></video>` : `<img src="${esc(it.src)}" alt="">`}</div>`;
+              stack.appendChild(card);
+              const v = card.querySelector("video"); if (v) { v.muted = true; v.play && v.play().catch(() => {}); }
+              requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
+              const cards = stack.querySelectorAll(".card");
+              if (cards.length > 4) cards[0].remove();
+            }, t);
+            t += it.vid ? VID : PHOTO;
+          });
+        } });
+    });
+    const chs = S.filter(s => s.srcs);
+    chs.forEach((s, i) => { const nx = chs[i + 1]; if (nx) s.preload = () => nx.srcs.forEach(src => {
+      if (/\.(mp4|mov|m4v)$/i.test(src)) { const v = document.createElement("video"); v.preload = "auto"; v.muted = true; v.src = src; }
+      else { const im = new Image(); im.src = src; } }); });
     S.push({ d: 0, end: true, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
       <p>${esc(filled(V.ending) ? V.ending : "Merry Christmas")}</p><small>${yr} · 12 · 25</small></div>` });
     return S;
@@ -605,7 +646,7 @@
   function playVideo() {
     if (!hasVideo) return;
     clearStage(); mvEnd.classList.remove("show");
-    slidesOf(VIDEO).forEach(s => { const im = new Image(); im.src = s.photo; });
+    chaptersOf(VIDEO).slice(0, 3).forEach(c => c.media.forEach(src => { if (!/\.(mp4|mov|m4v)$/i.test(src)) { const im = new Image(); im.src = src; } }));
     mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
     playing = true; startSnow();
     if (VIDEO.music !== "none") {
@@ -622,6 +663,8 @@
         el.className = "scene " + (sc.cls || ""); el.innerHTML = sc.html; stage.appendChild(el);
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
         prev = el;
+        if (sc.run) sc.run(el);
+        if (sc.preload) sc.preload();
         if (sc.end) { burst = 8; later(() => mvEnd.classList.add("show"), 2600); later(() => music && music.stop(4), 9000); }
       }, at);
       at += sc.d;
