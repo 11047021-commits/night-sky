@@ -380,7 +380,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796047634"></script>
+<script src="letters.js?v=1796047730"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -655,10 +655,13 @@
     chs.forEach((s, i) => { const nx = chs[i + 1]; if (nx) s.preload = () => nx.srcs.forEach(src => {
       if (/\.(mp4|mov|m4v)$/i.test(src)) { const v = document.createElement("video"); v.preload = "auto"; v.muted = true; v.src = src; }
       else { const im = new Image(); im.src = src; } }); });
-    const endLines = (filled(V.ending) ? V.ending : "Merry Christmas").split("\n").filter(l => l.trim());
     const LINE = 2300;
+    const pages = (filled(V.ending) ? V.ending : "Merry Christmas").split(/\n\s*\n/).map(p => p.split("\n").filter(l => l.trim())).filter(p => p.length);
+    const spans = (lines, hl) => lines.map((l, i) => `<span class="${hl && i === lines.length - 1 ? "last" : ""}" style="animation-delay:${(i * LINE / 1000 + .6).toFixed(1)}s">${esc(l)}</span>`).join("");
+    pages.slice(0, -1).forEach(lines => S.push({ d: 1000 + lines.length * LINE + 2800, html: `<div class="s-end"><p>${spans(lines, false)}</p></div>` }));
+    const endLines = pages[pages.length - 1];
     S.push({ d: 0, end: true, endMs: endLines.length * LINE, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
-      <p>${endLines.map((l, i) => `<span class="${i === endLines.length - 1 ? "last" : ""}" style="animation-delay:${(i * LINE / 1000 + .6).toFixed(1)}s">${esc(l)}</span>`).join("")}</p>
+      <p>${spans(endLines, true)}</p>
       <small style="animation-delay:${(endLines.length * LINE / 1000 + .8).toFixed(1)}s">${yr} · 12 · 25</small></div>` });
     return S;
   }
