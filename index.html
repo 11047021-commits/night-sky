@@ -717,9 +717,13 @@
     el.className = "scene in s-gate";
     el.innerHTML = `<div class="g-title"><i>12 · 25</i><b>一支只給你的回憶影片</b></div>
       <div class="g-hint">戴上耳機，按下 ▶ 播放音樂<small>音樂開始後，影片就會接著播</small>
-      <button class="g-skip" id="ytSkip">不要音樂，直接看</button></div>`;
+      <button class="g-skip" id="ytSkip">播放器沒反應？按這裡直接看</button></div>`;
     stage.appendChild(el);
-    el.querySelector("#ytSkip").addEventListener("click", () => { ytWaiting = false; ytWrap.classList.add("hide"); muteBtn.hidden = true; runShow(); });
+    el.querySelector("#ytSkip").addEventListener("click", () => {
+      ytWaiting = false; ytWrap.classList.add("hide"); try { yt && yt.pauseVideo(); } catch {}
+      if (VIDEO.music !== "none") { try { music = music || MusicBox(); music && music.start(); } catch { music = null; } }
+      muteBtn.hidden = !music; runShow();
+    });
   }
   function ytOnState(e) {
     if (e.data === 1 && ytWaiting && playing) {   // 1 = PLAYING
