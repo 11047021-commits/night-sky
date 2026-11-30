@@ -658,6 +658,7 @@
                 v.src = ready[it.src] || it.src;
                 const go = () => v.play && v.play().catch(() => {});
                 go(); v.addEventListener("canplay", go, { once: true });
+                card.addEventListener("click", go);   // iPhone 低耗電模式不會自動播放，點一下就能播
               }
               requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
               const cards = stack.querySelectorAll(".card");
