@@ -381,7 +381,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796048048"></script>
+<script src="letters.js?v=1796080500"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -623,7 +623,9 @@
   let warmChain = Promise.resolve();   // 一支一支依序下載，不要搶走照片的頻寬
   const isClip = src => /\.(mp4|mov|m4v)$/i.test(src);
   const posterOf = src => src.replace(/\.mp4$/i, "p.jpg");
-  const warm = src => blobs[src] || (blobs[src] = warmChain = warmChain.then(() => fetch(src)).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)).catch(() => src));
+  const ready = {};   // 已經整支下載好的片段（blob 網址）
+  const warm = src => blobs[src] || (blobs[src] = warmChain = warmChain.then(() => fetch(src)).then(r => r.ok ? r.blob() : Promise.reject())
+    .then(b => (ready[src] = URL.createObjectURL(b))).catch(() => src));
   const warmAll = () => { if (!hasVideo) return; const clips = chaptersOf(VIDEO).flatMap(c => c.media).filter(isClip);
     clips.forEach(src => { const im = new Image(); im.src = posterOf(src); }); clips.forEach(warm); };
   const yr = CONFIG.year;
@@ -651,7 +653,12 @@
               stack.querySelectorAll("video").forEach(o => { try { o.pause(); } catch {} });
               stack.appendChild(card);
               const v = card.querySelector("video");
-              if (v) { v.muted = true; warm(it.src).then(u => { if (!card.isConnected) return; v.src = u; v.play && v.play().catch(() => {}); }); }
+              if (v) {   // 已下載好就用本機版本，否則直接邊下載邊播
+                v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.preload = "auto";
+                v.src = ready[it.src] || it.src;
+                const go = () => v.play && v.play().catch(() => {});
+                go(); v.addEventListener("canplay", go, { once: true });
+              }
               requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
               const cards = stack.querySelectorAll(".card");
               if (cards.length > 4) cards[0].remove();
