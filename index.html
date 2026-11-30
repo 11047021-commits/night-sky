@@ -191,6 +191,17 @@
   .s-end svg{width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(255,217,138,.8));margin-bottom:22px;animation:pulse 2.4s ease-in-out infinite}
   .s-end p{white-space:pre-line;font-size:clamp(22px,6.4vw,30px);font-weight:600;line-height:1.75;color:#fff;letter-spacing:.06em}
   .s-end small{display:block;margin-top:18px;font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:.32em;color:var(--gold)}
+  #ytWrap{position:absolute;left:50%;top:50%;width:min(80vw,360px);aspect-ratio:16/9;transform:translate(-50%,-50%);z-index:6;
+    border-radius:10px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#000;transition:opacity .6s}
+  #ytWrap iframe{width:100%;height:100%;display:block;border:0}
+  #ytWrap.hide{left:0;top:auto;bottom:0;width:2px;height:2px;transform:none;opacity:0;pointer-events:none;box-shadow:none}
+  .s-gate .g-title,.s-gate .g-hint{position:absolute;left:0;right:0;text-align:center}
+  .s-gate .g-title{bottom:calc(50% + min(80vw,360px) * 9 / 32 + 26px)}
+  .s-gate .g-title i{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(34px,9vw,52px);color:#fff3d2;text-shadow:0 0 24px rgba(255,217,138,.5)}
+  .s-gate .g-title b{display:block;margin-top:8px;font-size:18px;letter-spacing:.3em;color:var(--gold)}
+  .s-gate .g-hint{top:calc(50% + min(80vw,360px) * 9 / 32 + 22px);color:#e9e6f5;font-size:15px;letter-spacing:.1em;line-height:1.9}
+  .s-gate .g-hint small{display:block;color:var(--muted);font-size:12px;letter-spacing:.05em}
+  .s-gate .g-skip{margin-top:14px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
   .s-chapter{justify-content:flex-start;padding-top:min(4vh,30px)}
   .c-month{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-weight:600;font-size:clamp(28px,8vw,40px);letter-spacing:.14em;color:var(--gold);
     text-shadow:0 0 18px rgba(255,217,138,.45);line-height:1.2;height:1.3em}
@@ -355,6 +366,7 @@
 <div class="mv" id="mv" hidden role="dialog" aria-modal="true" aria-label="聖誕回憶影片">
   <canvas id="mvSnow" aria-hidden="true"></canvas>
   <div class="mv-stage" id="mvStage" aria-live="polite"></div>
+  <div id="ytWrap" class="hide"><div id="ytp"></div></div>
   <button class="mv-btn mv-mute" id="mvMute" aria-label="音樂開關">♪</button>
   <button class="mv-btn mv-close" id="mvClose" aria-label="關閉影片">✕</button>
   <div class="mv-end" id="mvEnd">
@@ -649,10 +661,15 @@
     chaptersOf(VIDEO).slice(0, 3).forEach(c => c.media.forEach(src => { if (!/\.(mp4|mov|m4v)$/i.test(src)) { const im = new Image(); im.src = src; } }));
     mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
     playing = true; startSnow();
+    if (filled(VIDEO.youtube)) { ytBegin(); return; }
     if (VIDEO.music !== "none") {
       try { music = music || MusicBox(); music && music.start(); } catch { music = null; }
     }
     muteBtn.hidden = !music;
+    runShow();
+  }
+  function runShow() {
+    clearStage();
     const scenes = buildScenes();
     vTotal = scenes.reduce((a, s) => a + s.d, 0) + 4000; vStart = performance.now();
     let at = 900, prev = null;
@@ -665,7 +682,7 @@
         prev = el;
         if (sc.run) sc.run(el);
         if (sc.preload) sc.preload();
-        if (sc.end) { burst = 8; later(() => mvEnd.classList.add("show"), 2600); later(() => music && music.stop(4), 9000); }
+        if (sc.end) { burst = 8; later(() => mvEnd.classList.add("show"), 2600); later(() => { music && music.stop(4); ytFade(); }, 9000); }
       }, at);
       at += sc.d;
     });
@@ -675,6 +692,7 @@
   }
   function closeVideo() {
     playing = false; clearStage(); music && music.stop(.8);
+    ytWaiting = false; ytWrap.classList.add("hide"); try { yt && yt.pauseVideo(); } catch {}
     mv.classList.remove("show"); cancelAnimationFrame(snowRAF);
     setTimeout(() => { if (!playing) mv.hidden = true; }, 1200);
     presentEl.focus({ preventScroll: true });
@@ -683,8 +701,64 @@
   presentEl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playVideo(); } });
   document.getElementById("mvClose").addEventListener("click", closeVideo);
   document.getElementById("mvBack").addEventListener("click", closeVideo);
-  document.getElementById("mvAgain").addEventListener("click", () => { music && music.stop(.3); setTimeout(playVideo, 350); });
-  muteBtn.addEventListener("click", () => { if (music) muteBtn.classList.toggle("off", !music.toggle()); });
+  document.getElementById("mvAgain").addEventListener("click", () => { music && music.stop(.3); if (yt) { playVideo(); } else setTimeout(playVideo, 350); });
+  muteBtn.addEventListener("click", () => {
+    if (yt) { try { if (yt.isMuted()) { yt.unMute(); muteBtn.classList.remove("off"); } else { yt.mute(); muteBtn.classList.add("off"); } } catch {} return; }
+    if (music) muteBtn.classList.toggle("off", !music.toggle());
+  });
+
+  /* ---------- YouTube background music (official video, embedded) ---------- */
+  const ytWrap = document.getElementById("ytWrap");
+  let yt = null, ytReady = false, ytWaiting = false, ytFadeT = 0;
+  const ytStartAt = () => +(VIDEO.youtubeStart || 0);
+  function ytGate() {
+    clearStage();
+    const el = document.createElement("div");
+    el.className = "scene in s-gate";
+    el.innerHTML = `<div class="g-title"><i>12 · 25</i><b>一支只給你的回憶影片</b></div>
+      <div class="g-hint">戴上耳機，按下 ▶ 播放音樂<small>音樂開始後，影片就會接著播</small>
+      <button class="g-skip" id="ytSkip">不要音樂，直接看</button></div>`;
+    stage.appendChild(el);
+    el.querySelector("#ytSkip").addEventListener("click", () => { ytWaiting = false; ytWrap.classList.add("hide"); muteBtn.hidden = true; runShow(); });
+  }
+  function ytOnState(e) {
+    if (e.data === 1 && ytWaiting && playing) {   // 1 = PLAYING
+      ytWaiting = false; ytWrap.classList.add("hide"); muteBtn.hidden = false; muteBtn.classList.remove("off");
+      runShow();
+    }
+  }
+  function ytBegin() {
+    muteBtn.hidden = true; ytWaiting = true; clearInterval(ytFadeT);
+    ytGate(); ytWrap.classList.remove("hide");
+    if (yt && ytReady) {
+      try { yt.setVolume(100); yt.seekTo(ytStartAt(), true); yt.playVideo(); } catch {}
+      return;
+    }
+    const make = () => {
+      if (yt) return;
+      yt = new YT.Player("ytp", {
+        videoId: VIDEO.youtube,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: ytStartAt() },
+        events: {
+          onReady: () => { ytReady = true; try { yt.setVolume(100); if (ytWaiting) yt.playVideo(); } catch {} },
+          onStateChange: ytOnState,
+        },
+      });
+    };
+    if (window.YT && YT.Player) return make();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev && prev(); make(); };
+    if (!document.getElementById("ytapi")) {
+      const sc = document.createElement("script"); sc.id = "ytapi"; sc.src = "https://www.youtube.com/iframe_api";
+      sc.onerror = () => { if (ytWaiting) { ytWaiting = false; ytWrap.classList.add("hide"); runShow(); } };
+      document.head.appendChild(sc);
+    }
+  }
+  function ytFade() {
+    if (!yt) return;
+    let v = 100; clearInterval(ytFadeT);
+    ytFadeT = setInterval(() => { v -= 5; try { yt.setVolume(Math.max(v, 0)); if (v <= 0) { clearInterval(ytFadeT); yt.pauseVideo(); } } catch { clearInterval(ytFadeT); } }, 250);
+  }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && playing) closeVideo(); });
   if (params.has("video") && pv) later(() => { document.getElementById("gift")?.remove(); playVideo(); }, 300);
 

@@ -102,6 +102,9 @@ const VIDEO = {
   ],
   ending: "2027，\n繼續一起。",
   music: "musicbox",
+  // 背景音樂：官方 YouTube 影片（菲道爾 Firdhaus〈能遇見，就很不錯了〉）。留空 "" 就改用上面的音樂盒
+  youtube: "SuwW4-I_JVI",
+  youtubeStart: 0,   // 從第幾秒開始播
 };
 
 const LETTERS = [
