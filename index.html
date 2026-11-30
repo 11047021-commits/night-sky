@@ -177,7 +177,7 @@
   .s-title b{display:block;margin-top:16px;font-size:clamp(20px,5.6vw,26px);font-weight:600;letter-spacing:.32em;color:var(--gold)}
   .s-text{font-size:clamp(19px,5.2vw,24px);letter-spacing:.22em;color:#eceaf7}
   .s-text::before,.s-text::after{content:"✦";display:block;color:var(--gold);font-size:12px;margin:14px 0;opacity:.8}
-  .pol{background:#fdfbf6;padding:12px 12px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);width:min(76vw,360px);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+  .pol{background:#fdfbf6;padding:12px 12px 0;box-shadow:0 24px 60px rgba(0,0,0,.55);width:min(76vw,360px,calc((80vh - 90px) * .8));transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
   .s-photo.l .pol{transform:rotate(-5deg) translateX(-12px)} .s-photo.r .pol{transform:rotate(5deg) translateX(12px)}
   .s-photo.l.in .pol{transform:rotate(-2.2deg)} .s-photo.r.in .pol{transform:rotate(2deg)}
   .pol .win{overflow:hidden;aspect-ratio:4/5;background:#1b1f33}
