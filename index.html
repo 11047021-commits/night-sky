@@ -381,7 +381,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796047872"></script>
+<script src="letters.js?v=1796048001"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -661,12 +661,15 @@
       else { const im = new Image(); im.src = src; } }); });
     const LINE = 2300;
     const pages = (filled(V.ending) ? V.ending : "Merry Christmas").split(/\n\s*\n/).map(p => p.split("\n").filter(l => l.trim())).filter(p => p.length);
-    const spans = (lines, hl) => lines.map((l, i) => `<span class="${hl && i === lines.length - 1 ? "last" : ""}" style="animation-delay:${(i * LINE / 1000 + .6).toFixed(1)}s">${esc(l)}</span>`).join("");
+    const HOLD = 5000;   // 最後一句「我真的很愛很愛你」單獨停留的時間
+    const lineAt = (i, n, hl) => i * LINE + 600 + (hl && i === n - 1 ? 1200 : 0);
+    const spans = (lines, hl) => lines.map((l, i) => `<span class="${hl && i === lines.length - 1 ? "last" : ""}" style="animation-delay:${(lineAt(i, lines.length, hl) / 1000).toFixed(1)}s">${esc(l)}</span>`).join("");
     pages.slice(0, -1).forEach(lines => S.push({ d: 1000 + lines.length * LINE + 2800, html: `<div class="s-end"><p>${spans(lines, false)}</p></div>` }));
     const endLines = pages[pages.length - 1];
-    S.push({ d: 0, end: true, endMs: endLines.length * LINE, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
+    const lastAt = lineAt(endLines.length - 1, endLines.length, true) + 1400;   // 最後一句完全浮現
+    S.push({ d: 0, end: true, endMs: lastAt + HOLD, html: `<div class="s-end"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${starPath(11, 4.6)}" fill="#ffd98a"/></svg>
       <p>${spans(endLines, true)}</p>
-      <small style="animation-delay:${(endLines.length * LINE / 1000 + .8).toFixed(1)}s">${yr} · 12 · 25</small></div>` });
+      <small style="animation-delay:${((lastAt + HOLD) / 1000).toFixed(1)}s">${yr} · 12 · 25</small></div>` });
     return S;
   }
   function clearStage() { timers.forEach(clearTimeout); timers = []; stage.innerHTML = ""; }
@@ -701,7 +704,7 @@
         prev = el;
         if (sc.run) sc.run(el);
         if (sc.preload) sc.preload();
-        if (sc.end) { burst = 8; later(() => { burst = 10; mvEnd.classList.add("show"); }, sc.endMs + 2400); later(() => { music && music.stop(4); ytFade(); }, sc.endMs + 9000); }
+        if (sc.end) { burst = 8; later(() => { burst = 10; mvEnd.classList.add("show"); }, sc.endMs + 2200); later(() => { music && music.stop(4); ytFade(); }, sc.endMs + 8000); }
       }, at);
       at += sc.d;
     });
