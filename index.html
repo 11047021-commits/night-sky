@@ -215,7 +215,8 @@
     transition:opacity .7s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
   .card.in{opacity:1;transform:translate(var(--x),0) rotate(var(--r))}
   .card .win{width:100%;height:100%;overflow:hidden;background:#1b1f33}
-  .card img,.card video{width:100%;height:100%;object-fit:cover;display:block}
+  .card .win{position:relative}
+  .card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .c-text{white-space:pre-line;max-width:430px;padding:0 6px;font-size:clamp(15px,4.1vw,18px);line-height:1.8;color:#fff;letter-spacing:.03em;
     text-shadow:0 1px 10px rgba(4,6,20,.9);opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s}
   .c-text.show{opacity:1;transform:none}
@@ -380,7 +381,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796047730"></script>
+<script src="letters.js?v=1796047872"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -618,6 +619,8 @@
   const mvEnd = document.getElementById("mvEnd"), muteBtn = document.getElementById("mvMute");
   let music = null, timers = [], playing = false, vStart = 0, vTotal = 1, snowRAF = 0;
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const blobs = {};   // 影片片段先整支下載好，播放時才不會空白
+  const warm = src => blobs[src] || (blobs[src] = fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)).catch(() => src));
   const yr = CONFIG.year;
   function buildScenes() {
     const V = VIDEO, S = [];
@@ -639,10 +642,11 @@
               const card = document.createElement("figure");
               const rot = ((k * 37) % 13 - 6) * 0.9, dx = ((k * 53) % 9 - 4) * 3;
               card.className = "card"; card.style.setProperty("--r", rot + "deg"); card.style.setProperty("--x", dx + "px");
-              card.innerHTML = `<div class="win">${it.vid ? `<video src="${esc(it.src)}" muted playsinline autoplay loop preload="auto"></video>` : `<img src="${esc(it.src)}" alt="">`}</div>`;
+              card.innerHTML = `<div class="win">${it.vid ? `<img src="${esc(it.src.replace(/\.mp4$/i, "p.jpg"))}" alt=""><video muted playsinline loop></video>` : `<img src="${esc(it.src)}" alt="">`}</div>`;
               stack.querySelectorAll("video").forEach(o => { try { o.pause(); } catch {} });
               stack.appendChild(card);
-              const v = card.querySelector("video"); if (v) { v.muted = true; v.play && v.play().catch(() => {}); }
+              const v = card.querySelector("video");
+              if (v) { v.muted = true; warm(it.src).then(u => { if (!card.isConnected) return; v.src = u; v.play && v.play().catch(() => {}); }); }
               requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
               const cards = stack.querySelectorAll(".card");
               if (cards.length > 4) cards[0].remove();
@@ -653,7 +657,7 @@
     });
     const chs = S.filter(s => s.srcs);
     chs.forEach((s, i) => { const nx = chs[i + 1]; if (nx) s.preload = () => nx.srcs.forEach(src => {
-      if (/\.(mp4|mov|m4v)$/i.test(src)) { const v = document.createElement("video"); v.preload = "auto"; v.muted = true; v.src = src; }
+      if (/\.(mp4|mov|m4v)$/i.test(src)) warm(src);
       else { const im = new Image(); im.src = src; } }); });
     const LINE = 2300;
     const pages = (filled(V.ending) ? V.ending : "Merry Christmas").split(/\n\s*\n/).map(p => p.split("\n").filter(l => l.trim())).filter(p => p.length);
@@ -670,6 +674,7 @@
     if (!hasVideo) return;
     clearStage(); mvEnd.classList.remove("show");
     chaptersOf(VIDEO).slice(0, 3).forEach(c => c.media.forEach(src => { if (!/\.(mp4|mov|m4v)$/i.test(src)) { const im = new Image(); im.src = src; } }));
+    chaptersOf(VIDEO).forEach(c => c.media.forEach(src => { if (/\.(mp4|mov|m4v)$/i.test(src)) warm(src); }));
     mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
     playing = true; startSnow();
     if (filled(VIDEO.youtube)) { ytBegin(); return; }
