@@ -381,7 +381,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796080500"></script>
+<script src="letters.js?v=1796081013"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -626,8 +626,15 @@
   const ready = {};   // 已經整支下載好的片段（blob 網址）
   const warm = src => blobs[src] || (blobs[src] = warmChain = warmChain.then(() => fetch(src)).then(r => r.ok ? r.blob() : Promise.reject())
     .then(b => (ready[src] = URL.createObjectURL(b))).catch(() => src));
-  const warmAll = () => { if (!hasVideo) return; const clips = chaptersOf(VIDEO).flatMap(c => c.media).filter(isClip);
-    clips.forEach(src => { const im = new Image(); im.src = posterOf(src); }); clips.forEach(warm); };
+  const imgP = {};
+  const loadImg = src => imgP[src] || (imgP[src] = new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; }));
+  let queued = false;   // 照影片順序一張一張先下載，網路慢也來得及
+  const warmAll = async () => {
+    if (!hasVideo || queued) return; queued = true;
+    const all = chaptersOf(VIDEO).flatMap(c => c.media);
+    all.filter(isClip).forEach(src => loadImg(posterOf(src)));
+    for (const src of all) { if (isClip(src)) await warm(src); else await loadImg(src); }
+  };
   const yr = CONFIG.year;
   function buildScenes() {
     const V = VIDEO, S = [];
@@ -645,7 +652,8 @@
           const stack = el.querySelector(".c-stack"); let t = LEAD;
           later(() => el.querySelector(".c-text").classList.add("show"), LEAD + 500);
           items.forEach((it, k) => {
-            later(() => {
+            later(() => (it.vid ? Promise.resolve(true) : loadImg(it.src)).then(ok => {
+              if (!ok || !el.isConnected) return;   // 照片還沒下載好就等它，章節結束還沒好就略過
               const card = document.createElement("figure");
               const rot = ((k * 37) % 13 - 6) * 0.9, dx = ((k * 53) % 9 - 4) * 3;
               card.className = "card"; card.style.setProperty("--r", rot + "deg"); card.style.setProperty("--x", dx + "px");
@@ -663,15 +671,13 @@
               requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
               const cards = stack.querySelectorAll(".card");
               if (cards.length > 4) cards[0].remove();
-            }, t);
+            }), t);
             t += it.vid ? VID : PHOTO;
           });
         } });
     });
     const chs = S.filter(s => s.srcs);
-    chs.forEach((s, i) => { const nx = chs[i + 1]; if (nx) s.preload = () => nx.srcs.forEach(src => {
-      if (/\.(mp4|mov|m4v)$/i.test(src)) warm(src);
-      else { const im = new Image(); im.src = src; } }); });
+
     const LINE = 2300;
     const pages = (filled(V.ending) ? V.ending : "Merry Christmas").split(/\n\s*\n/).map(p => p.split("\n").filter(l => l.trim())).filter(p => p.length);
     const HOLD = 5000;   // 最後一句「我真的很愛很愛你」單獨停留的時間
@@ -689,7 +695,7 @@
   function playVideo() {
     if (!hasVideo) return;
     clearStage(); mvEnd.classList.remove("show");
-    chaptersOf(VIDEO).slice(0, 3).forEach(c => c.media.forEach(src => { if (!/\.(mp4|mov|m4v)$/i.test(src)) { const im = new Image(); im.src = src; } }));
+
     warmAll();
     mv.hidden = false; requestAnimationFrame(() => mv.classList.add("show"));
     playing = true; startSnow();
