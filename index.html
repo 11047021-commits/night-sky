@@ -381,7 +381,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796093687"></script>
+<script src="letters.js?v=1796107191"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -770,6 +770,9 @@
     if (e.data === 1 && ytWaiting && playing) {   // 1 = PLAYING
       ytWaiting = false; ytWrap.classList.add("hide"); muteBtn.hidden = false; muteBtn.classList.remove("off");
       runShow();
+    }
+    if (e.data === 0 && playing && !ytWaiting) {   // 0 = ENDED：影片還沒播完、歌先結束，就從頭再播
+      try { yt.seekTo(0, true); yt.playVideo(); } catch {}
     }
   }
   function ytBegin() {
