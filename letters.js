@@ -276,8 +276,20 @@ const LETTERS = [
   },
   {
     day: 13,
+    title: "想到你的歌",
+    body: `這是我聽到就會想到你的歌。
+
+之前在舊家的時候，你常常聽。
+現在每次聽到這首，
+就會讓我想到那段時光。`,
+    photo: "",
+    link: "https://youtu.be/MeGrr-lWpxU",
+    linkText: "聽這首歌",
+  },
+  {
+    day: 14,
     title: "剛分開",
-    body: `你今天回去了，
+    body: `你昨天回去了，
 我現在就已經開始想你了。
 
 每次分離時都感覺好捨不得，
@@ -287,7 +299,7 @@ const LETTERS = [
     linkText: "",
   },
   {
-    day: 14,
+    day: 15,
     title: "今日任務",
     body: `今天的任務：
 三餐都要拍一張照片傳給我，
@@ -298,18 +310,6 @@ const LETTERS = [
     photo: "",
     link: "",
     linkText: "",
-  },
-  {
-    day: 15,
-    title: "想到你的歌",
-    body: `這是我聽到就會想到你的歌。
-
-之前在舊家的時候，你常常聽。
-現在每次聽到這首，
-就會讓我想到那段時光。`,
-    photo: "",
-    link: "https://youtu.be/MeGrr-lWpxU",
-    linkText: "聽這首歌",
   },
   {
     day: 16,
