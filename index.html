@@ -115,6 +115,8 @@
   .letter .no{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--paper-muted);font-size:14px;letter-spacing:.12em}
   .letter h2{font-size:22px;font-weight:600;margin:6px 78px 18px 0;line-height:1.4}
   .letter .body{white-space:pre-wrap;font-size:16px;line-height:2;letter-spacing:.02em}
+  .letter .body.empty{text-align:center;color:#9a8f80;padding:48px 0 36px;letter-spacing:.12em}
+  .letter .body.empty span{display:block;font-size:30px;color:#9cc3dd;margin-bottom:10px}
   .letter .photo{margin:4px auto 24px;background:#fff;padding:10px 10px 34px;box-shadow:0 6px 18px rgba(0,0,0,.15);transform:rotate(-1.5deg);width:min(100%,320px)}
   .letter .photo img{display:block;width:100%;height:auto}
   .letter .sign{text-align:right;margin-top:18px;font-size:16px;color:var(--paper-muted)}
@@ -381,7 +383,7 @@
   <div class="mv-bar"><i id="mvProg"></i></div>
 </div>
 
-<script src="letters.js?v=1796700801"></script>
+<script src="letters.js?v=1796777922"></script>
 <script>
 (() => {
   /* ---------- time (always Taiwan time, UTC+8) ---------- */
@@ -515,7 +517,10 @@
     document.getElementById("ld").textContent = day;
     document.getElementById("lno").textContent = `No. ${String(day).padStart(2, "0")} · 12 月 ${day} 日`;
     document.getElementById("lt").textContent = L.title || "";
-    document.getElementById("lb").textContent = L.body || "";
+    const lb = document.getElementById("lb");
+    const blank = !filled(L.body) && !L.photo && !filled(L.link);   // 沒寫內容的那天：顯示「這一天沒有留下訊息」
+    lb.classList.toggle("empty", blank);
+    if (blank) lb.innerHTML = "<span>❄</span>這一天沒有留下訊息"; else lb.textContent = L.body || "";
     document.getElementById("ls").textContent = filled(CONFIG.from) ? "— " + CONFIG.from : "";
     const lp = document.getElementById("lp"), img = document.getElementById("lpi");
     lp.hidden = true;
