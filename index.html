@@ -625,20 +625,35 @@
   let music = null, timers = [], playing = false, vStart = 0, vTotal = 1, snowRAF = 0;
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const blobs = {};   // 影片片段先整支下載好，播放時才不會空白
-  let warmChain = Promise.resolve();   // 一支一支依序下載，不要搶走照片的頻寬
   const isClip = src => /\.(mp4|mov|m4v)$/i.test(src);
   const posterOf = src => src.replace(/\.mp4$/i, "p.jpg");
   const ready = {};   // 已經整支下載好的片段（blob 網址）
-  const warm = src => blobs[src] || (blobs[src] = warmChain = warmChain.then(() => fetch(src)).then(r => r.ok ? r.blob() : Promise.reject())
-    .then(b => (ready[src] = URL.createObjectURL(b))).catch(() => src));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const warm = src => blobs[src] || (blobs[src] = (async () => {
+    for (let i = 0; i < 3; i++) {   // 失敗就再試，最多 3 次
+      try { const r = await fetch(src); if (r.ok) return (ready[src] = URL.createObjectURL(await r.blob())); } catch {}
+      await wait(800 * (i + 1));
+    }
+    delete blobs[src]; return src;
+  })());
   const imgP = {};
-  const loadImg = src => imgP[src] || (imgP[src] = new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; }));
-  let queued = false;   // 照影片順序一張一張先下載，網路慢也來得及
+  const loadOnce = src => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
+  const loadImg = src => imgP[src] || (imgP[src] = (async () => {
+    for (let i = 0; i < 4; i++) {   // 網路不穩載入失敗就自動重試，不會一次失敗就永遠不顯示
+      if (await loadOnce(src)) return true;
+      await wait(700 * (i + 1));
+    }
+    delete imgP[src]; return false;   // 下次播放再重新試
+  })());
+  let queued = false;   // 照影片順序先下載，同時下載好幾張，一張卡住不會拖到後面
   const warmAll = async () => {
     if (!hasVideo || queued) return; queued = true;
     const all = chaptersOf(VIDEO).flatMap(c => c.media);
-    all.filter(isClip).forEach(src => loadImg(posterOf(src)));
-    for (const src of all) { if (isClip(src)) await warm(src); else await loadImg(src); }
+    const jobs = [...all.filter(isClip).map(src => () => loadImg(posterOf(src))), ...all.map(src => () => isClip(src) ? warm(src) : loadImg(src))];
+    let next = 0;
+    const worker = async () => { while (next < jobs.length) await jobs[next++](); };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    queued = false;   // 下載完了；再看一次時會把沒成功的補抓
   };
   const yr = CONFIG.year;
   function buildScenes() {
